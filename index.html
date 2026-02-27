@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineFlix — Tu cine en casa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ── Variables ── */
+        :root {
+            --bg:         #0a0a0a;
+            --surface:    #141414;
+            --surface2:   #1f1f1f;
+            --red:        #e50914;
+            --red-dark:   #b20710;
+            --red-glow:   rgba(229,9,20,0.35);
+            --text:       #ffffff;
+            --text-muted: #a3a3a3;
+            --border:     rgba(255,255,255,0.08);
+            --radius:     8px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ══════════════════════════════
+           NAVBAR
+        ══════════════════════════════ */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 4%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, transparent 100%);
+            transition: background 0.3s;
+        }
+
+        nav.scrolled {
+            background: rgba(10,10,10,0.97);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.8);
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--red);
+            letter-spacing: 0.05em;
+            text-decoration: none;
+            text-shadow: 0 0 30px var(--red-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.55rem 1.3rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-login {
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-login:hover {
+            color: var(--text);
+            border-color: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .btn-register {
+            background: var(--red);
+            color: #fff;
+            border: 1px solid var(--red);
+        }
+
+        .btn-register:hover {
+            background: var(--red-dark);
+            box-shadow: 0 4px 20px var(--red-glow);
+            transform: translateY(-1px);
+        }
+
+        /* ══════════════════════════════
+           HERO
+        ══════════════════════════════ */
+        .hero {
+            position: relative;
+            height: 85vh;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to right, rgba(0,0,0,0.95) 40%, transparent 100%),
+                linear-gradient(to top,   rgba(0,0,0,0.9)  0%,  transparent 50%),
+                url('https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg') center/cover no-repeat;
+        }
+
+        /* Partículas decorativas */
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 70% 50%, rgba(229,9,20,0.08) 0%, transparent 60%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+            animation: heroIn 0.9s ease both;
+        }
+
+        @keyframes heroIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--red);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.8rem;
+            border-radius: 3px;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            line-height: 1;
+            letter-spacing: 0.03em;
+            margin-bottom: 1rem;
+            text-shadow: 2px 4px 20px rgba(0,0,0,0.8);
+        }
+
+        .hero p {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--red);
+            color: #fff;
+            padding: 0.85rem 2rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-hero-primary:hover {
+            background: var(--red-dark);
+            box-shadow: 0 6px 28px var(--red-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-hero-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            padding: 0.85rem 2rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn-hero-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        /* ══════════════════════════════
+           SECCIÓN CATÁLOGO
+        ══════════════════════════════ */
+        .catalog {
+            padding: 3rem 4% 5rem;
+        }
+
+        .catalog-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .catalog-header h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .catalog-header .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, var(--red), transparent);
+        }
+
+        /* Filtros de género */
+        .filters {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--red);
+            color: var(--text);
+            background: rgba(229,9,20,0.1);
+        }
+
+        /* Grid de películas */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        /* Card de película */
+        .movie-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--border);
+            animation: cardIn 0.5s ease both;
+            position: relative;
+        }
+
+        .movie-card:nth-child(1) { animation-delay: 0.05s; }
+        .movie-card:nth-child(2) { animation-delay: 0.10s; }
+        .movie-card:nth-child(3) { animation-delay: 0.15s; }
+        .movie-card:nth-child(4) { animation-delay: 0.20s; }
+        .movie-card:nth-child(5) { animation-delay: 0.25s; }
+        .movie-card:nth-child(6) { animation-delay: 0.30s; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05) translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(229,9,20,0.3);
+            z-index: 2;
+        }
+
+        .movie-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+            background: var(--surface2);
+        }
+
+        /* Overlay al hover */
+        .movie-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1rem;
+        }
+
+        .movie-card:hover .movie-overlay { opacity: 1; }
+
+        .movie-overlay-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.3rem;
+        }
+
+        .movie-overlay-director {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-overlay-genre {
+            display: inline-block;
+            background: var(--red);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+        }
+
+        /* Info debajo del poster */
+        .movie-info {
+            padding: 0.85rem 1rem;
+        }
+
+        .movie-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.2rem;
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .movie-genre-tag {
+            font-size: 0.72rem;
+            color: var(--red);
+            font-weight: 500;
+        }
+
+        .movie-director-tag {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Estado vacío */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        .empty-state p { font-size: 1rem; }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius);
+        }
+
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-card {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .skeleton-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+        }
+
+        .skeleton-info {
+            padding: 0.85rem 1rem;
+        }
+
+        .skeleton-line {
+            height: 14px;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-line.short { width: 60%; }
+
+        /* ══════════════════════════════
+           FOOTER
+        ══════════════════════════════ */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 2rem 4%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        footer span { color: var(--red); }
+
+        /* ══════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════ */
+        @media (max-width: 768px) {
+            nav { padding: 0.8rem 5%; }
+            .hero { height: 70vh; }
+            .hero h1 { font-size: 2.8rem; }
+            .movies-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; }
+            .catalog { padding: 2rem 5% 4rem; }
+        }
+
+        @media (max-width: 480px) {
+            .nav-logo { font-size: 1.6rem; }
+            .btn-login { display: none; }
+            .movies-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+    <a href="index.html" class="nav-logo">CineFlix</a>
+    <div class="nav-links">
+        <a href="login.html"   class="btn-login">Iniciar Sesión</a>
+        <a href="registro.html" class="btn-register">Nuevo Usuario</a>
+    </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <span class="hero-badge">🎬 Catálogo 2024</span>
+        <h1>El Cine<br>que Amas</h1>
+        <p>Descubre las mejores películas de todos los géneros. Acción, drama, ciencia ficción y mucho más te esperan.</p>
+        <div class="hero-buttons">
+            <a href="registro.html" class="btn-hero-primary">▶ Comenzar Ahora</a>
+            <a href="#catalogo"     class="btn-hero-secondary">🎭 Ver Catálogo</a>
+        </div>
+    </div>
+</section>
+
+<!-- ── CATÁLOGO ── -->
+<section class="catalog" id="catalogo">
+    <div class="catalog-header">
+        <h2>🎬 Catálogo de Películas</h2>
+        <div class="line"></div>
+    </div>
+
+    <!-- Filtros por género -->
+    <div class="filters" id="filtros">
+        <button class="filter-btn active" data-genero="todos">Todos</button>
+    </div>
+
+    <!-- Grid de películas -->
+    <div class="movies-grid" id="moviesGrid">
+        <!-- Skeletons de carga -->
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+        <div class="skeleton-card">
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-info">
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <p>© 2024 <span>CineFlix</span> — Todos los derechos reservados</p>
+</footer>
+
+<script>
+    // ── Navbar scroll ──
+    window.addEventListener('scroll', () => {
+        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ── Cargar películas desde la API ──
+    let todasLasPeliculas = [];
+
+    async function cargarPeliculas() {
+        try {
+            const res  = await fetch('/api/peliculas');
+            const data = await res.json();
+            todasLasPeliculas = data;
+            renderPeliculas(data);
+            generarFiltros(data);
+        } catch (err) {
+            document.getElementById('moviesGrid').innerHTML = `
+                <div class="empty-state">
+                    <span class="icon">🎭</span>
+                    <p>No se pudieron cargar las películas. Verifica que el servidor esté corriendo.</p>
+                </div>`;
+        }
+    }
+
+    function renderPeliculas(peliculas) {
+        const grid = document.getElementById('moviesGrid');
+
+        if (peliculas.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <span class="icon">🎬</span>
+                    <p>No hay películas en esta categoría aún.</p>
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = peliculas.map(p => `
+            <div class="movie-card">
+                <img
+                    class="movie-poster"
+                    src="${p.imagen_url || 'https://via.placeholder.com/300x450/141414/e50914?text=Sin+Imagen'}"
+                    alt="${p.titulo}"
+                    onerror="this.src='https://via.placeholder.com/300x450/141414/e50914?text=Sin+Imagen'"
+                    loading="lazy"
+                >
+                <div class="movie-overlay">
+                    <div class="movie-overlay-title">${p.titulo}</div>
+                    <div class="movie-overlay-director">Dir. ${p.director}</div>
+                    <span class="movie-overlay-genre">${p.genero}</span>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title">${p.titulo}</div>
+                    <div class="movie-meta">
+                        <span class="movie-genre-tag">${p.genero}</span>
+                        <span class="movie-director-tag">${p.director}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function generarFiltros(peliculas) {
+        const generos   = [...new Set(peliculas.map(p => p.genero))];
+        const container = document.getElementById('filtros');
+
+        generos.forEach(genero => {
+            const btn = document.createElement('button');
+            btn.className    = 'filter-btn';
+            btn.dataset.genero = genero;
+            btn.textContent  = genero;
+            container.appendChild(btn);
+        });
+
+        container.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('filter-btn')) return;
+
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+
+            const genero = e.target.dataset.genero;
+            const filtradas = genero === 'todos'
+                ? todasLasPeliculas
+                : todasLasPeliculas.filter(p => p.genero === genero);
+
+            renderPeliculas(filtradas);
+        });
+    }
+
+    cargarPeliculas();
+</script>
+
+</body>
+</html>
